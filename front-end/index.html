@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>STRIDE Threat Model Analyzer</title>
+  <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>STRIDE Threat Model Analyzer</h1>
+  <div class="form-section">
+    <form id="strideForm">
+      <label>Tipo de Aplicação: <input type="text" name="tipo_aplicacao" required></label>
+      <label>Métodos de Autenticação: <input type="text" name="autenticacao" required></label>
+      <label>Exposta na Internet: 
+        <select name="acesso_internet" required>
+          <option value="Sim">Sim</option>
+          <option value="Não">Não</option>
+        </select>
+      </label>
+      <label>Dados Sensíveis: <input type="text" name="dados_sensiveis" required></label>
+      <label>Descrição da Aplicação: <textarea name="descricao_aplicacao" required></textarea></label>
+      <label>Imagem da Arquitetura: <input type="file" name="imagem" accept="image/*" required></label>
+      <button type="submit">Analisar STRIDE</button>
+    </form>
+  </div>
+  <div id="result"></div>
+</body>
+</html>
+  <div id="cy"></div>
+  <button id="printBtn">Imprimir Grafo</button>
+  <script>
+    const form = document.getElementById('strideForm');
+    const resultDiv = document.getElementById('result');
+    const cyDiv = document.getElementById('cy');
+    let cy;
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const formData = new FormData(form);
+
+      resultDiv.textContent = "Processando...";
+      try {
+        const res = await fetch('http://localhost:8001/analisar_ameacas/', {
+          method: 'POST',
+          body: formData
+        });
+        const json = await res.json();
+
+        if (json.error) {
+          resultDiv.textContent = "Erro: " + json.error;
+          return;
+        }
+
+        // Exibe sugestões de melhoria
+        let html = "<h3>Sugestões de melhoria:</h3><ul>";
+        if (json.improvement_suggestions) {
+          for (const s of json.improvement_suggestions) {
+            html += `<li>${s}</li>`;
+          }
+        }
+        html += "</ul>";
+
+        // Exibe modelo de ameaças
+        html += "<h3>Modelo STRIDE:</h3><table border='1'><tr><th>Tipo de Ameaça</th><th>Cenário</th><th>Impacto Potencial</th></tr>";
+        if (json.threat_model) {
+          for (const t of json.threat_model) {
+            html += `<tr>
+              <td>${t["Threat Type"] || ""}</td>
+              <td>${t["Scenario"] || ""}</td>
+              <td>${t["Potential Impact"] || ""}</td>
+            </tr>`;
+          }
+        }
+        html += "</table>";
+        resultDiv.innerHTML = html;
+
+        // Visualização com Cytoscape.js baseada no modelo STRIDE
+        if (json.threat_model && Array.isArray(json.threat_model)) {
+          // Cria nodes para cada ameaça e edges entre tipos de ameaça
+          const nodes = [];
+          const edges = [];
+          const typeSet = new Set();
+          json.threat_model.forEach((t, idx) => {
+            // Cria um nó para cada ameaça
+            nodes.push({
+              data: {
+                id: 'threat' + idx,
+                label: `${t["Threat Type"]}: ${t["Scenario"]}`
+              }
+            });
+            // Cria um nó para cada tipo de ameaça (se ainda não existe)
+            if (!typeSet.has(t["Threat Type"])) {
+              nodes.push({
+                data: {
+                  id: 'type_' + t["Threat Type"],
+                  label: t["Threat Type"]
+                }
+              });
+              typeSet.add(t["Threat Type"]);
+            }
+            // Cria uma aresta do tipo para a ameaça
+            edges.push({
+              data: {
+                id: 'edge_' + idx,
+                source: 'type_' + t["Threat Type"],
+                target: 'threat' + idx,
+                label: t["Potential Impact"]
+              }
+            });
+          });
+
+          if (cy) cy.destroy();
+          cy = cytoscape({
+            container: cyDiv,
+            elements: [...nodes, ...edges],
+            style: [
+              { selector: 'node', style: { 'label': 'data(label)', 'background-color': '#E94D5F', 'color': '#fff', 'text-valign': 'center', 'text-halign': 'center', 'font-size': '12px' } },
+              { selector: 'edge', style: { 'label': 'data(label)', 'line-color': '#0077B5', 'target-arrow-color': '#0077B5', 'target-arrow-shape': 'triangle', 'width': 2, 'font-size': '10px', 'curve-style': 'bezier' } }
+            ],
+            layout: { name: 'cose' }
+          });
+        }
+      } catch (err) {
+        resultDiv.textContent = "Erro ao conectar ao backend.";
+      }
+    };
+
+    document.getElementById('printBtn').onclick = () => {
+      if (!cy) return;
+      const png = cy.png({ full: true });
+      const win = window.open();
+      win.document.write('<img src="' + png + '" />');
+      win.print();
+    };
+  </script>
+</body>
+</html>

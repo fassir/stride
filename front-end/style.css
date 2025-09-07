@@ -1,0 +1,108 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 2em;
+  background: #f9f9f9;
+  color: #222;
+}
+h1 {
+  color: #E94D5F;
+  text-align: center;
+  margin-bottom: 1em;
+}
+.form-section {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  padding: 2em;
+  max-width: 600px;
+  margin: 0 auto 2em auto;
+}
+label {
+  display: block;
+  margin-top: 1em;
+  font-weight: bold;
+}
+input[type="text"], textarea, select {
+  width: 100%;
+  padding: 0.5em;
+  margin-top: 0.3em;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+  font-size: 1em;
+}
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+button {
+  background: #E94D5F;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.7em 1.5em;
+  font-size: 1em;
+  cursor: pointer;
+  margin-top: 1.5em;
+  transition: background 0.2s;
+}
+button:hover {
+  background: #c43c4a;
+}
+#result {
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  padding: 1em;
+  max-width: 900px;
+  margin: 0 auto 2em auto;
+  font-size: 1em;
+  overflow-x: auto;
+}
+#cy {
+  width: 100%;
+  height: 500px;
+  border: 1px solid #ccc;
+  margin: 2em auto 1em auto;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  max-width: 900px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1em;
+}
+th, td {
+  border: 1px solid #ddd;
+  padding: 0.5em;
+  text-align: left;
+}
+th {
+  background: #E94D5F;
+  color: #fff;
+}
+tr:nth-child(even) {
+  background: #f2f2f2;
+}
+#printBtn {
+  display: block;
+  margin: 1em auto 2em auto;
+  background: #0077B5;
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  padding: 0.7em 1.5em;
+  font-size: 1em;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+#printBtn:hover {
+  background: #005a8c;
+}
+@media (max-width: 900px) {
+  .form-section, #result, #cy {
+    max-width: 100%;
+  }
+}
